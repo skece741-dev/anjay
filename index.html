@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kasir Restoran - Login</title>
+  <style>
+    :root{
+      --bg:#f4f6f9; --card:#fff; --accent:#27ae60; --muted:#777;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, "Segoe UI", Roboto, Arial; background:var(--bg); color:#222}
+    /* ---------- Login page ---------- */
+    .login-wrap{
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(180deg,#eafaf1 0,#f4f6f9 60%);
+      padding:24px;
+    }
+    .login-card{
+      width:380px; background:var(--card); border-radius:12px; padding:22px; box-shadow:0 6px 20px rgba(16,24,40,0.08);
+    }
+    .login-card h2{margin:0 0 10px; font-size:20px}
+    .login-card p{margin:0 0 18px;color:var(--muted)}
+    .field{margin-bottom:12px}
+    .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .field input{width:100%; padding:10px 12px; border:1px solid #e6e9ef; border-radius:8px; font-size:14px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;border:0;cursor:pointer}
+    .btn-primary{background:var(--accent);color:#fff}
+    .small{font-size:13px;color:var(--muted)}
+    .hint{background:#fff3e6;padding:10px;border-radius:8px;margin-top:12px;color:#6b4a00;font-size:13px}
+
+    /* ---------- App layout ---------- */
+    .app { display:none; padding:20px; max-width:1200px; margin:0 auto; }
+    header.app-header{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:18px}
+    header h1{font-size:20px;margin:0}
+    .controls{display:flex; gap:8px; align-items:center}
+    .btn-ghost{background:transparent; border:1px solid #e6e9ef; padding:8px 10px; border-radius:8px; cursor:pointer}
+    .layout{display:grid; grid-template-columns: 1fr 360px; gap:18px}
+    .panel{background:var(--card); padding:16px; border-radius:12px; box-shadow:0 6px 20px rgba(16,24,40,0.04)}
+    .menu-section h2{margin:0 0 12px; font-size:16px}
+    .menu-grid{display:grid; grid-template-columns: repeat(auto-fill,minmax(150px,1fr)); gap:12px}
+    .menu-item{padding:10px; border-radius:10px; text-align:center; background:linear-gradient(180deg,#fff,#fbfeff); border:1px solid #f0f3f5}
+    .menu-item img{width:100%; height:90px; object-fit:cover; border-radius:8px}
+    .menu-item .name{font-weight:600; margin-top:8px; font-size:14px}
+    .menu-item .price{color:#e67e22; margin-top:6px; font-weight:600}
+    .menu-item input{width:60px;margin-top:8px;padding:6px;border-radius:8px;border:1px solid #e6e9ef;text-align:center}
+
+    /* cart */
+    .cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .cart-list{font-family:monospace;white-space:pre-wrap; background:#fbfdff;padding:10px;border-radius:8px;min-height:120px;border:1px dashed #eef3f6}
+    .cart-summary{margin-top:12px; font-family:monospace}
+    .small-muted{font-size:13px;color:var(--muted)}
+    .action-row{display:flex;gap:8px; margin-top:12px}
+    .qris{width:150px; display:block; margin-top:10px}
+    footer.note{margin-top:16px; text-align:center; color:var(--muted); font-size:13px}
+    .logout-btn{background:#ff6b6b;color:#fff;border-radius:8px;padding:8px 10px;border:0;cursor:pointer}
+
+    /* responsive */
+    @media (max-width:900px){
+      .layout{grid-template-columns:1fr; }
+      .qris{width:120px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== LOGIN ========== -->
+  <div class="login-wrap" id="loginWrap">
+    <div class="login-card" role="region" aria-label="Login kasir">
+      <h2>Login Kasir Restoran</h2>
+      <p>Silakan login untuk mengakses aplikasi kasir.</p>
+
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" placeholder="admin" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="••••••" autocomplete="current-password">
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+        <button class="btn btn-primary" id="loginBtn">Masuk</button>
+        <button class="btn btn-ghost" id="demoBtn">Login Demo</button>
+      </div>
+
+      <div class="hint">
+        <strong>Catatan:</strong> akun demo -> <em>username:</em> <code>admin</code> / <em>password:</em> <code>1234</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== APLIKASI KASIR ========== -->
+  <main class="app" id="app">
+    <header class="app-header">
+      <div>
+        <h1>🍽️ Kasir Restoran</h1>
+        <div class="small-muted">Pilih jumlah pada menu, lihat keranjang, dan cetak struk.</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-ghost" id="clearAll">Reset Jumlah</button>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- kiri: menu -->
+      <div>
+        <section class="panel menu-section">
+          <h2>🍲 Menu Makanan (25)</h2>
+          <div id="food-menu" class="menu-grid"></div>
+        </section>
+
+        <section class="panel menu-section" style="margin-top:14px">
+          <h2>🥤 Menu Minuman (25)</h2>
+          <div id="drink-menu" class="menu-grid"></div>
+        </section>
+      </div>
+
+      <!-- kanan: keranjang & pembayaran -->
+      <aside class="panel">
+        <div class="cart-head">
+          <div>
+            <strong>🛒 Keranjang</strong>
+            <div class="small-muted">Daftar pesanan</div>
+          </div>
+          <div class="small-muted" id="itemCount">0 item</div>
+        </div>
+
+        <div id="cartList" class="cart-list">Belum ada pesanan</div>
+
+        <div class="cart-summary" id="cartSummary"></div>
+
+        <div style="margin-top:12px">
+          <div class="small-muted">Metode Pembayaran</div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:8px">
+            <label><input type="radio" name="payment" value="Cash" checked> Cash</label>
+            <label><input type="radio" name="payment" value="QRIS"> QRIS</label>
+          </div>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/QRIS_logo.svg/320px-QRIS_logo.svg.png" alt="QRIS" class="qris" />
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" id="printBtn">🖨️ Cetak Struk</button>
+          <button class="btn btn-ghost" id="clearCartBtn">Hapus Keranjang</button>
+        </div>
+
+        <footer class="note">Pajak otomatis 10% dari subtotal.</footer>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Struk (popup sederhana) -->
+  <div id="printArea" style="display:none;"></div>
+
+  <script>
+    /* ===========================
+       Simple client-side auth
+       - demo credentials: admin / 1234
+       - This is just UI gating (no server)
+    ============================ */
+    const loginWrap = document.getElementById('loginWrap');
+    const app = document.getElementById('app');
+    const loginBtn = document.getElementById('loginBtn');
+    const demoBtn = document.getElementById('demoBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    function showApp(){
+      loginWrap.style.display = 'none';
+      app.style.display = 'block';
+    }
+    function showLogin(){
+      loginWrap.style.display = 'flex';
+      app.style.display = 'none';
+    }
+
+    loginBtn.addEventListener('click', ()=>{
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      // kredensial sederhana
+      if((u === 'admin' && p === '1234') || (u === 'kasir' && p === 'kasir')){
+        showApp();
+      } else {
+        alert('Username / password salah. Gunakan demo: admin / 1234');
+      }
+    });
+    demoBtn.addEventListener('click', ()=>{
+      document.getElementById('username').value = 'admin';
+      document.getElementById('password').value = '1234';
+      showApp();
+    });
+    logoutBtn.addEventListener('click', ()=>{
+      if(confirm('Yakin mau logout?')) {
+        // clear quantities
+        document.querySelectorAll('.menu-item input').forEach(i=>i.value = 0);
+        updateCart();
+        showLogin();
+      }
+    });
+
+    /* ===========================
+       DATA MENU (25 makanan + 25 minuman)
+       Gambar dari unsplash/keyword (placeholder)
+    ============================ */
+    const foods = [
+      {name:"Nasi Goreng", price:15000, img:"https://source.unsplash.com/400x300/?fried-rice"},
+      {name:"Mie Ayam", price:12000, img:"https://source.unsplash.com/400x300/?noodles"},
+      {name:"Soto Ayam", price:18000, img:"https://source.unsplash.com/400x300/?soup"},
+      {name:"Bakso", price:15000, img:"https://source.unsplash.com/400x300/?meatball"},
+      {name:"Rendang", price:25000, img:"https://source.unsplash.com/400x300/?rendang"},
+      {name:"Ayam Bakar", price:20000, img:"https://source.unsplash.com/400x300/?grilled-chicken"},
+      {name:"Ayam Goreng", price:18000, img:"https://source.unsplash.com/400x300/?fried-chicken"},
+      {name:"Ikan Bakar", price:22000, img:"https://source.unsplash.com/400x300/?grilled-fish"},
+      {name:"Udang Saus Tiram", price:28000, img:"https://source.unsplash.com/400x300/?shrimp"},
+      {name:"Cumi Goreng Tepung", price:25000, img:"https://source.unsplash.com/400x300/?squid"},
+      {name:"Capcay", price:17000, img:"https://source.unsplash.com/400x300/?vegetable-stirfry"},
+      {name:"Kangkung Cah", price:15000, img:"https://source.unsplash.com/400x300/?kangkung"},
+      {name:"Tahu Goreng", price:10000, img:"https://source.unsplash.com/400x300/?tofu"},
+      {name:"Tempe Mendoan", price:10000, img:"https://source.unsplash.com/400x300/?tempe"},
+      {name:"Gado-Gado", price:16000, img:"https://source.unsplash.com/400x300/?gado"},
+      {name:"Pecel Lele", price:18000, img:"https://source.unsplash.com/400x300/?lele"},
+      {name:"Sate Ayam", price:20000, img:"https://source.unsplash.com/400x300/?satay"},
+      {name:"Sate Kambing", price:25000, img:"https://source.unsplash.com/400x300/?goat-satay"},
+      {name:"Rawon", price:23000, img:"https://source.unsplash.com/400x300/?rawon"},
+      {name:"Sop Buntut", price:35000, img:"https://source.unsplash.com/400x300/?oxtail-soup"},
+      {name:"Ayam Geprek", price:15000, img:"https://source.unsplash.com/400x300/?ayam-geprek"},
+      {name:"Bebek Goreng", price:27000, img:"https://source.unsplash.com/400x300/?fried-duck"},
+      {name:"Gudeg", price:20000, img:"https://source.unsplash.com/400x300/?gudeg"},
+      {name:"Nasi Padang", price:22000, img:"https://source.unsplash.com/400x300/?nasi-padang"},
+      {name:"Nasi Uduk", price:14000, img:"https://source.unsplash.com/400x300/?nasi-uduk"}
+    ];
+
+    const drinks = [
+      {name:"Es Teh Manis", price:5000, img:"https://source.unsplash.com/400x300/?iced-tea"},
+      {name:"Jus Alpukat", price:10000, img:"https://source.unsplash.com/400x300/?avocado-juice"},
+      {name:"Kopi Hitam", price:8000, img:"https://source.unsplash.com/400x300/?coffee"},
+      {name:"Es Jeruk", price:7000, img:"https://source.unsplash.com/400x300/?orange-juice"},
+      {name:"Teh Tawar", price:4000, img:"https://source.unsplash.com/400x300/?tea"},
+      {name:"Susu Coklat", price:9000, img:"https://source.unsplash.com/400x300/?chocolate-milk"},
+      {name:"Jus Mangga", price:10000, img:"https://source.unsplash.com/400x300/?mango-juice"},
+      {name:"Jus Melon", price:10000, img:"https://source.unsplash.com/400x300/?melon-juice"},
+      {name:"Jus Jambu", price:10000, img:"https://source.unsplash.com/400x300/?guava-juice"},
+      {name:"Jus Tomat", price:9000, img:"https://source.unsplash.com/400x300/?tomato-juice"},
+      {name:"Air Mineral", price:4000, img:"https://source.unsplash.com/400x300/?water-bottle"},
+      {name:"Soda Gembira", price:12000, img:"https://source.unsplash.com/400x300/?soda"},
+      {name:"Milkshake Stroberi", price:15000, img:"https://source.unsplash.com/400x300/?strawberry-shake"},
+      {name:"Milkshake Coklat", price:15000, img:"https://source.unsplash.com/400x300/?chocolate-shake"},
+      {name:"Milkshake Vanilla", price:15000, img:"https://source.unsplash.com/400x300/?vanilla-shake"},
+      {name:"Es Campur", price:13000, img:"https://source.unsplash.com/400x300/?es-campur"},
+      {name:"Es Teler", price:14000, img:"https://source.unsplash.com/400x300/?es-teler"},
+      {name:"Es Doger", price:14000, img:"https://source.unsplash.com/400x300/?es-doger"},
+      {name:"Wedang Jahe", price:10000, img:"https://source.unsplash.com/400x300/?ginger-tea"},
+      {name:"Bandrek", price:12000, img:"https://source.unsplash.com/400x300/?bandrek"},
+      {name:"Bajigur", price:12000, img:"https://source.unsplash.com/400x300/?bajigur"},
+      {name:"Es Kopi Susu", price:15000, img:"https://source.unsplash.com/400x300/?iced-coffee"},
+      {name:"Cappuccino", price:17000, img:"https://source.unsplash.com/400x300/?cappuccino"},
+      {name:"Latte", price:18000, img:"https://source.unsplash.com/400x300/?latte"},
+      {name:"Green Tea Latte", price:19000, img:"https://source.unsplash.com/400x300/?green-tea-latte"}
+    ];
+
+    /* ===========================
+       Render menu ke halaman
+    ============================ */
+    function createMenuCard(item){
+      const div = document.createElement('div');
+      div.className = 'menu-item';
+      div.dataset.name = item.name;
+      div.dataset.price = item.price;
+      div.innerHTML = `
+        <img src="${item.img}" alt="${escapeHtml(item.name)}">
+        <div class="name">${escapeHtml(item.name)}</div>
+        <div class="price">Rp ${numberWithDots(item.price)}</div>
+        <input type="number" min="0" value="0" aria-label="Jumlah ${escapeHtml(item.name)}">
+      `;
+      // listen input
+      div.querySelector('input').addEventListener('input', updateCart);
+      return div;
+    }
+
+    function renderAll(){
+      const fm = document.getElementById('food-menu');
+      const dm = document.getElementById('drink-menu');
+      foods.forEach(f => fm.appendChild(createMenuCard(f)));
+      drinks.forEach(d => dm.appendChild(createMenuCard(d)));
+    }
+    renderAll();
+
+    /* ===========================
+       Utility helpers
+    ============================ */
+    function numberWithDots(x){
+      // safe integer to string with dots
+      return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    function escapeHtml(text){
+      return text.replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; });
+    }
+
+    /* ===========================
+       Keranjang & perhitungan
+    ============================ */
+    const cartListEl = document.getElementById('cartList');
+    const cartSummaryEl = document.getElementById('cartSummary');
+    const itemCountEl = document.getElementById('itemCount');
+
+    function updateCart(){
+      const items = document.querySelectorAll('.menu-item');
+      let cartLines = [];
+      let total = 0;
+      let countItems = 0;
+
+      items.forEach(it=>{
+        const qty = parseInt(it.querySelector('input').value) || 0;
+        if(qty > 0){
+          const name = it.dataset.name;
+          const price = parseInt(it.dataset.price);
+          const subtotal = price * qty;
+          cartLines.push({name,qty,price,subtotal});
+          total += subtotal;
+          countItems += qty;
+        }
+      });
+
+      // tampilkan daftar
+      if(cartLines.length === 0){
+        cartListEl.textContent = 'Belum ada pesanan';
+        itemCountEl.textContent = '0 item';
+        cartSummaryEl.textContent = '';
+      } else {
+        // buat tampilan rinci, plus tombol hapus item
+        let text = '';
+        cartLines.forEach((c, idx)=>{
+          text += `${c.name} x${c.qty} = Rp ${numberWithDots(c.subtotal)}\n`;
+        });
+        cartListEl.textContent = text;
+        itemCountEl.textContent = `${countItems} item`;
+
+        const tax = Math.round(total * 0.10); // pajak 10% (bulatkan)
+        const grandTotal = total + tax;
+
+        cartSummaryEl.innerText =
+          `-------------------------\n` +
+          `Subtotal: Rp ${numberWithDots(total)}\n` +
+          `Pajak 10%: Rp ${numberWithDots(tax)}\n` +
+          `Total: Rp ${numberWithDots(grandTotal)}`;
+      }
+    }
+
+    // tombol clear/reset jumlah
+    document.getElementById('clearAll').addEventListener('click', ()=>{
+      if(confirm('Reset semua jumlah menu ke 0?')) {
+        document.querySelectorAll('.menu-item input').forEach(i=> i.value = 0);
+        updateCart();
+      }
+    });
+
+    // tombol hapus keranjang (set semua qty ke 0)
+    document.getElementById('clearCartBtn').addEventListener('click', ()=>{
+      if(confirm('Hapus keranjang? (mengatur semua jumlah menjadi 0)')) {
+        document.querySelectorAll('.menu-item input').forEach(i=> i.value = 0);
+        updateCart();
+      }
+    });
+
+    /* ===========================
+       Cetak Struk (simple)
+    ============================ */
+    document.getElementById('printBtn').addEventListener('click', ()=>{
+      // ambil pilihan item
+      const items = document.querySelectorAll('.menu-item');
+      let lines = [];
+      let subtotal = 0;
+      items.forEach(it=>{
+        const qty = parseInt(it.querySelector('input').value) || 0;
+        if(qty > 0){
+          const name = it.dataset.name;
+          const price = parseInt(it.dataset.price);
+          const sub = price * qty;
+          lines.push({name,qty,price,sub});
+          subtotal += sub;
+        }
+      });
+
+      if(lines.length === 0){
+        alert('Keranjang kosong. Masukkan jumlah pada menu terlebih dahulu.');
+        return;
+      }
+
+      const tax = Math.round(subtotal * 0.10);
+      const total = subtotal + tax;
+      const payment = document.querySelector('input[name="payment"]:checked').value;
+      // buat isi struk
+      let now = new Date();
+      const header = `STRUK RESTORAN\n${now.toLocaleString()}\n==============================\n`;
+      let body = '';
+      lines.forEach(l=>{
+        body += `${l.name} x${l.qty} = Rp ${numberWithDots(l.sub)}\n`;
+      });
+      body += '------------------------------\n';
+      body += `Subtotal: Rp ${numberWithDots(subtotal)}\n`;
+      body += `Pajak 10%: Rp ${numberWithDots(tax)}\n`;
+      body += `Total: Rp ${numberWithDots(total)}\n`;
+      body += `Bayar via: ${payment}\n`;
+      body += '==============================\n';
+      body += 'Terima kasih. Selamat makan!\n';
+
+      // tampilkan struk di area tersembunyi lalu panggil window.print()
+      const printWindow = window.open('', '_blank', 'width=400,height=600');
+      if(!printWindow) {
+        alert('Pop-up diblokir. Izinkan pop-up untuk mencetak struk.');
+        return;
+      }
+      printWindow.document.write(
+        `<pre style="font-family:monospace; font-size:14px; padding:20px">${escapeHtml(header+body)}</pre>`
+      );
+      printWindow.document.close();
+      // tunggu sedikit lalu print
+      setTimeout(()=> { printWindow.focus(); printWindow.print(); /*printWindow.close();*/ }, 300);
+    });
+
+    /* ===========================
+       Init update cart once
+    ============================ */
+    updateCart();
+
+    /* =========== Accessibility helper =========== */
+    // prevent negative or huge values
+    document.addEventListener('input', (e)=>{
+      if(e.target && e.target.tagName === 'INPUT' && e.target.type === 'number'){
+        let v = parseInt(e.target.value) || 0;
+        if(v < 0) e.target.value = 0;
+        if(v > 999) e.target.value = 999;
+      }
+    });
+
+  </script>
+</body>
+</html>
